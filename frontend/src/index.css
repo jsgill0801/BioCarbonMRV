@@ -1,0 +1,132 @@
+@import "tailwindcss";
+@import 'leaflet/dist/leaflet.css';
+
+@theme {
+  --color-emerald-300: #d9ed92;
+  --color-emerald-400: #a3be8c;
+  --color-emerald-500: #84a948;
+  --color-emerald-600: #6b8e23;
+  --color-emerald-700: #556b2f;
+  --color-emerald-800: #3d4f1f;
+  --color-emerald-900: #283618;
+  --color-emerald-950: #141d0b;
+
+  --color-teal-300: #d0db97;
+  --color-teal-400: #99b83c;
+  --color-teal-500: #708238;
+  --color-teal-600: #5b6b2c;
+  --color-teal-700: #465320;
+  --color-teal-800: #323d14;
+  --color-teal-900: #21280b;
+  --color-teal-950: #131906;
+
+  --color-olive-300: #d9ed92;
+  --color-olive-400: #a3be8c;
+  --color-olive-500: #84a948;
+  --color-olive-600: #6b8e23;
+  --color-olive-700: #556b2f;
+  --color-olive-800: #3d4f1f;
+  --color-olive-900: #283618;
+  --color-olive-950: #141d0b;
+
+  --color-slate-950: #070b07;
+  --color-slate-900: #0e150d;
+  --color-slate-800: #1a2618;
+  --color-slate-700: #2c3c28;
+}
+
+@layer base {
+  body {
+    background-color: #080c08;
+    color: #f8fafc;
+    font-family: 'Inter', system-ui, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+}
+
+/* Custom Glassmorphism & Deep-Tech Olive Glow Effects (no scroll-time backdrop-blur overhead) */
+.glass-panel {
+  background: rgba(12, 18, 12, 0.94);
+  border: 1px solid rgba(85, 107, 47, 0.42);
+}
+
+.glass-panel-glow {
+  background: rgba(12, 18, 12, 0.96);
+  border: 1px solid rgba(132, 169, 72, 0.42);
+  box-shadow: 0 0 25px -5px rgba(112, 130, 56, 0.22);
+}
+
+/* Mild Dark Olive Algae Background (compositor-friendly without fixed-attachment repaints) */
+.bg-dark-olive-algae {
+  background-color: #060a06;
+  background-image: 
+    radial-gradient(ellipse at 15% 15%, rgba(85, 107, 47, 0.16) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 70%, rgba(112, 130, 56, 0.12) 0%, transparent 50%),
+    linear-gradient(180deg, rgba(6, 10, 6, 0.91) 0%, rgba(8, 14, 8, 0.93) 50%, rgba(6, 10, 6, 0.96) 100%),
+    url('/hero_olive_algae.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.glow-emerald,
+.glow-olive {
+  box-shadow: 0 0 15px rgba(132, 169, 72, 0.45);
+}
+
+.glow-rose {
+  box-shadow: 0 0 15px rgba(244, 63, 94, 0.4);
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0d130c;
+}
+::-webkit-scrollbar-thumb {
+  background: #283618;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #84a948;
+}
+
+/* Radar pulse animation */
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.4;
+  }
+  100% {
+    transform: scale(0.95);
+    opacity: 0.8;
+  }
+}
+
+.pulse-active {
+  animation: pulse-ring 2s infinite ease-in-out;
+}
+
+/* Light Mode Theme Toggle (counter-inverts media/maps so satellite & chart colors stay true) */
+html.light-mode {
+  filter: invert(0.92) hue-rotate(180deg);
+  background-color: #f3f6f1;
+}
+
+html.light-mode img,
+html.light-mode canvas,
+html.light-mode .maplibregl-map,
+html.light-mode .leaflet-container {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+
+
