@@ -511,13 +511,13 @@ export const BioCarbonGISMap: React.FC<BioCarbonGISMapProps> = ({
       const isSelected = selectedPondId === pondData.pond_id;
 
       const el = document.createElement('div');
-      el.className = `flex items-center space-x-1.5 px-2.5 py-1 rounded-full border text-[10px] font-mono font-bold cursor-pointer transition-transform hover:scale-110 shadow-xl ${
+      el.className = `flex items-center space-x-1.5 px-2.5 py-1 rounded-full border text-[10px] font-mono font-bold cursor-pointer transition-[filter] hover:brightness-125 shadow-xl ${
         status === 'CRITICAL'
           ? 'bg-rose-950/95 text-rose-300 border-rose-600'
           : status === 'WARNING'
           ? 'bg-amber-950/95 text-amber-300 border-amber-600'
           : 'bg-[#182313]/95 text-[#d9ed92] border-[#708238]'
-      } ${isSelected ? 'ring-2 ring-[#d9ed92] scale-110' : ''}`;
+      } ${isSelected ? 'ring-2 ring-[#d9ed92]' : ''}`;
 
       el.innerHTML = `
         <span class="w-2 h-2 rounded-full ${
