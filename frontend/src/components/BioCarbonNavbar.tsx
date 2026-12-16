@@ -29,25 +29,12 @@ export const BioCarbonNavbar: React.FC<BioCarbonNavbarProps> = ({
   const [switchingLocation, setSwitchingLocation] = useState(false);
   const [liveSettings, setLiveSettings] = useState<LiveSettings | null>(null);
   const [savingSettings, setSavingSettings] = useState(false);
-  const [currentTime, setCurrentTime] = useState('');
 
   const searchRef = useRef<HTMLDivElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const settingsRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    const updateClock = () => {
-      const now = new Date();
-      const dateStr = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-      const timeStr = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-      setCurrentTime(`${dateStr}, ${timeStr} IST`);
-    };
-    updateClock();
-    const interval = setInterval(updateClock, 1000);
-    return () => clearInterval(interval);
-  }, []);
-
-  // Load initial live settings once so location label matches backend AOI
+  // Load the configured browse location.
   useEffect(() => {
     fetchLiveSettings()
       .then((s) => {
@@ -57,7 +44,7 @@ export const BioCarbonNavbar: React.FC<BioCarbonNavbarProps> = ({
       .catch(() => null);
   }, []);
 
-  // Load live settings whenever Settings panel is opened (e.g. from Sidebar)
+  // Load settings whenever the panel is opened.
   useEffect(() => {
     if (isSettingsOpen && !liveSettings) {
       fetchLiveSettings()
@@ -66,7 +53,7 @@ export const BioCarbonNavbar: React.FC<BioCarbonNavbarProps> = ({
     }
   }, [isSettingsOpen, liveSettings]);
 
-  // Debounced live city autocomplete search
+  // Debounced city autocomplete search.
   useEffect(() => {
     const trimmed = searchQuery.trim();
     if (trimmed.length < 2) {
@@ -191,8 +178,8 @@ export const BioCarbonNavbar: React.FC<BioCarbonNavbarProps> = ({
               BioCarbon<span className="text-[#a3be8c]">MRV</span>
             </span>
           </div>
-          <p className="text-[9px] font-mono tracking-widest text-slate-400 uppercase font-bold">
-            ALGAE CARBON INTELLIGENCE
+          <p className="hidden text-[9px] font-mono tracking-widest text-slate-400 uppercase font-bold sm:block">
+            PUBLIC WATER-BODY CATALOG
           </p>
         </div>
       </div>
@@ -200,7 +187,7 @@ export const BioCarbonNavbar: React.FC<BioCarbonNavbarProps> = ({
       {/* RIGHT: AOI Search, Source Settings & Local Clock */}
       <div className="flex items-center space-x-2 sm:space-x-3">
         {/* City Search Bar with Live Autocomplete */}
-        <div ref={searchRef} className="hidden md:flex items-center relative w-52">
+        <div ref={searchRef} className="relative flex w-28 items-center sm:w-40 md:w-52">
           <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             ref={searchInputRef}
@@ -220,16 +207,17 @@ export const BioCarbonNavbar: React.FC<BioCarbonNavbarProps> = ({
               }
             }}
             placeholder="Search city..."
+            aria-label="Search a city to change the catalog browse area"
             className="w-full bg-[#10170d] text-slate-200 placeholder-slate-500 text-xs rounded-xl pl-8 pr-10 py-1.5 border border-[#283618] focus:outline-none focus:border-[#84a948]/70 transition-all"
           />
-          <div className="absolute right-2 top-1/2 -translate-y-1/2 px-1 py-0.5 bg-[#182313] text-slate-400 text-[9px] font-mono font-semibold rounded">
+          <div className="absolute right-2 top-1/2 hidden -translate-y-1/2 rounded bg-[#182313] px-1 py-0.5 text-[9px] font-mono font-semibold text-slate-400 md:block">
             {isSearchingCities ? '...' : '⌘K'}
           </div>
 
           {isSearchOpen && (citySuggestions.length > 0 || isSearchingCities) && (
-            <div className="absolute left-0 top-full mt-2 w-72 bg-[#0d140c] border border-[#283618] rounded-xl shadow-2xl py-1.5 z-50">
+            <div className="absolute left-0 top-full z-50 mt-2 w-72 max-w-[calc(100vw-1.5rem)] rounded-xl border border-[#283618] bg-[#0d140c] py-1.5 shadow-2xl">
               <div className="px-3.5 py-1 border-b border-[#233318] text-[10px] font-mono uppercase tracking-wider text-slate-400">
-                City Suggestions (Updates Map & Ponds)
+                City suggestions (changes browse area)
               </div>
               {isSearchingCities && citySuggestions.length === 0 ? (
                 <div className="px-3.5 py-2.5 text-xs text-slate-400 font-mono">Searching cities...</div>
@@ -267,26 +255,26 @@ export const BioCarbonNavbar: React.FC<BioCarbonNavbarProps> = ({
         <div ref={settingsRef} className="relative">
           <button
             onClick={() => setIsSettingsOpen(!isSettingsOpen)}
-            title="Configure Live Data Settings"
+            title="Configure data and browse settings"
             className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-xl bg-[#10170d] border border-[#283618] text-xs text-slate-200 hover:text-[#d9ed92] hover:border-[#708238] transition-all font-mono cursor-pointer"
           >
             <SlidersHorizontal className="w-3.5 h-3.5 text-[#a3be8c]" />
             <span className="hidden md:inline text-[11px]">
-              {liveSettings?.data_mode || 'LIVE'}
+              Data mode: {liveSettings?.data_mode || 'LIVE'}
             </span>
           </button>
 
           {isSettingsOpen && (
             <div className="absolute right-0 mt-2 w-80 bg-[#0d140c] border border-[#283618] rounded-2xl shadow-2xl p-4 z-50 space-y-3">
               <div className="flex items-center justify-between border-b border-[#233318] pb-2">
-                <span className="text-xs font-bold text-[#d9ed92] uppercase tracking-wider">Live Data Settings</span>
+                <span className="text-xs font-bold text-[#d9ed92] uppercase tracking-wider">Data & Browse Settings</span>
                 <button
                   onClick={handleSyncNow}
                   disabled={savingSettings}
                   className="flex items-center gap-1 text-[10px] font-mono px-2 py-1 rounded-lg bg-[#1c2710] text-[#d9ed92] border border-[#708238]/50 hover:bg-[#283618] disabled:opacity-50 cursor-pointer"
                 >
                   <RefreshCw className={`w-3 h-3 ${savingSettings ? 'animate-spin' : ''}`} />
-                  <span>Sync Now</span>
+                  <span>Clear source caches</span>
                 </button>
               </div>
 
@@ -367,14 +355,6 @@ export const BioCarbonNavbar: React.FC<BioCarbonNavbarProps> = ({
               )}
             </div>
           )}
-        </div>
-
-        {/* Local clock; satellite observations update only when explicitly refreshed. */}
-        <div className="hidden 2xl:flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-[#10170d] border border-[#283618] text-xs font-mono">
-          <span className="w-2 h-2 rounded-full bg-slate-400" />
-          <span className="text-slate-300 font-medium">Satellite data</span>
-          <span className="text-slate-500">·</span>
-          <span className="text-slate-400 text-[11px]">{currentTime || 'Live IST'}</span>
         </div>
 
       </div>

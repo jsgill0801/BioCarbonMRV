@@ -103,7 +103,7 @@ export const BioCarbonSidebar: React.FC<BioCarbonSidebarProps> = ({
               <Leaf className="w-3.5 h-3.5 text-[#d9ed92]" />
             </div>
             <p className="text-[11px] text-slate-300 font-medium leading-snug">
-              From algae growth to verified carbon impact.
+              Public satellite evidence for lakes and reservoirs.
             </p>
           </div>
         </div>
