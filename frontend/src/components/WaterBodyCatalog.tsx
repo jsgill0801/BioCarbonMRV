@@ -181,7 +181,9 @@ export function WaterBodyCatalog() {
             </div>
             <p className="mt-1 text-[10px] text-slate-400">
               {candidate.area_ha.toFixed(2)} ha · {candidate.latitude.toFixed(4)}, {candidate.longitude.toFixed(4)}
-              {candidate.distance_km !== undefined ? ` · ${candidate.distance_km.toFixed(1)} km` : ''}
+              {typeof candidate.distance_km === 'number' && Number.isFinite(candidate.distance_km)
+                ? ` · ${candidate.distance_km.toFixed(1)} km`
+                : ''}
             </p>
             <p className="mt-1 text-[9px] font-mono text-slate-600">{candidate.osm_id} · {candidate.source}</p>
           </div>

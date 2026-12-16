@@ -42,7 +42,7 @@ export interface WaterBodyCandidate {
   longitude: number;
   area_ha: number;
   source: string;
-  distance_km?: number;
+  distance_km?: number | null;
 }
 
 export interface SatelliteIndex {
