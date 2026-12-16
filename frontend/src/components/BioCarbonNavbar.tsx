@@ -277,7 +277,7 @@ export const BioCarbonNavbar: React.FC<BioCarbonNavbarProps> = ({
   ];
 
   return (
-    <header className="w-full bg-[#060a06]/96 border-b border-[#233318]/90 px-4 lg:px-6 py-2.5 flex items-center justify-between sticky top-0 z-50 shadow-2xl">
+    <header className="w-full bg-[#060a06]/96 border-b border-[#233318]/90 px-3 sm:px-4 lg:px-6 py-2.5 flex items-center justify-between sticky top-0 z-50 shadow-2xl">
       {/* LEFT: Brand Logo & Title */}
       <div
         className="flex items-center space-x-3 cursor-pointer group select-none flex-shrink-0"
@@ -324,7 +324,7 @@ export const BioCarbonNavbar: React.FC<BioCarbonNavbarProps> = ({
       </nav>
 
       {/* RIGHT: City Search, Location Selector, Live Settings, Clock & Alerts Bell */}
-      <div className="flex items-center space-x-3">
+      <div className="flex items-center space-x-2 sm:space-x-3">
         {/* City Search Bar with Live Autocomplete */}
         <div ref={searchRef} className="hidden md:flex items-center relative w-52">
           <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />

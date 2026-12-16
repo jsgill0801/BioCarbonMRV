@@ -631,42 +631,42 @@ export const BioCarbonGISMap: React.FC<BioCarbonGISMapProps> = ({
       <div ref={mapContainerRef} className="absolute inset-0 z-10 w-full h-full" />
 
       {/* MAP TOP BAR HEADER OVERLAY */}
-      <div className="absolute top-4 left-4 right-4 z-30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pointer-events-none">
+      <div className="absolute top-2 left-2 right-2 sm:top-4 sm:left-4 sm:right-4 z-30 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 pointer-events-none">
         
         {/* Left Location Info Pill */}
-        <div className="bg-[#0a110a]/95 border border-[#233318]/80 px-4 py-2.5 rounded-2xl shadow-xl flex items-center space-x-3 pointer-events-auto">
-          <div className="w-9 h-9 rounded-xl bg-[#1c2710] border border-[#708238]/60 flex items-center justify-center shadow-md shadow-[#1c2710]/60">
+        <div className="w-full sm:w-auto min-w-0 bg-[#0a110a]/95 border border-[#233318]/80 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-2xl shadow-xl flex items-center space-x-2 sm:space-x-3 pointer-events-auto">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-[#1c2710] border border-[#708238]/60 flex items-center justify-center shadow-md shadow-[#1c2710]/60">
             <MapPin className="w-4 h-4 text-[#d9ed92]" />
           </div>
 
-          <div>
-            <div className="flex items-center space-x-2">
-              <h3 className="text-sm font-extrabold text-white font-sans flex items-center gap-2">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <h3 className="min-w-0 text-xs sm:text-sm font-extrabold text-white font-sans flex flex-wrap items-center gap-1 sm:gap-2">
                 <span>Local Water Bodies & Ponds</span>
-                <span className="text-[10px] font-mono font-bold bg-[#16220e] text-[#d9ed92] border border-[#708238]/70 px-2 py-0.5 rounded-md tracking-wider">
+                <span className="hidden sm:inline-flex text-[10px] font-mono font-bold bg-[#16220e] text-[#d9ed92] border border-[#708238]/70 px-2 py-0.5 rounded-md tracking-wider">
                   {ponds[0]?.source === 'OSM_OVERPASS_LIVE' ? 'LIVE OSM DISCOVERY' : 'REGIONAL AOI'}
                 </span>
               </h3>
-              <span className="text-[11px] text-slate-400 font-mono">
+              <span className="hidden lg:inline text-[11px] text-slate-400 font-mono">
                 {farmCenter[1].toFixed(3)}°N, {farmCenter[0].toFixed(3)}°E
               </span>
             </div>
 
-            <div className="flex items-center space-x-3 text-[10px] font-mono text-slate-400 mt-0.5">
+            <div className="flex flex-wrap items-center gap-x-2 sm:gap-x-3 text-[9px] sm:text-[10px] font-mono text-slate-400 mt-0.5">
               <span><strong className="text-slate-200">{ponds.length}</strong> Local Ponds</span>
               <span>•</span>
               <span><strong className="text-slate-200">{totalAreaHa.toFixed(2)} ha</strong> Total Area</span>
               <span>•</span>
-              <span className="text-[#a3be8c] font-semibold">Chlorella Monoculture</span>
+              <span className="hidden sm:inline text-[#a3be8c] font-semibold">Chlorella Monoculture</span>
             </div>
           </div>
         </div>
 
         {/* Right View Switcher (Map, Satellite, 3D) */}
-        <div className="bg-[#0a110a]/95 border border-[#233318]/80 p-1 rounded-2xl shadow-xl flex items-center space-x-1 pointer-events-auto">
+        <div className="w-full sm:w-auto bg-[#0a110a]/95 border border-[#233318]/80 p-1 rounded-2xl shadow-xl flex items-center justify-between sm:justify-start space-x-1 pointer-events-auto">
           <button
             onClick={() => handleViewModeChange('map')}
-            className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+            className={`flex items-center space-x-1.5 px-2 sm:px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
               mapMode === 'map'
                 ? 'bg-[#708238] text-white shadow-md shadow-[#708238]/40 font-bold'
                 : 'text-slate-400 hover:text-slate-200 hover:bg-[#182313]'
@@ -677,7 +677,7 @@ export const BioCarbonGISMap: React.FC<BioCarbonGISMapProps> = ({
           </button>
           <button
             onClick={() => handleViewModeChange('satellite')}
-            className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+            className={`flex items-center space-x-1.5 px-2 sm:px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
               mapMode === 'satellite'
                 ? 'bg-[#708238] text-white shadow-md shadow-[#708238]/40 font-bold'
                 : 'text-slate-400 hover:text-slate-200 hover:bg-[#182313]'
@@ -687,7 +687,7 @@ export const BioCarbonGISMap: React.FC<BioCarbonGISMapProps> = ({
           </button>
           <button
             onClick={() => handleViewModeChange('bhuvan')}
-            className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+            className={`flex items-center space-x-1.5 px-2 sm:px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
               mapMode === 'bhuvan'
                 ? 'bg-[#84a948] text-slate-950 shadow-md shadow-[#84a948]/40 font-bold'
                 : 'text-slate-400 hover:text-slate-200 hover:bg-[#182313]'
@@ -698,7 +698,7 @@ export const BioCarbonGISMap: React.FC<BioCarbonGISMapProps> = ({
           </button>
           <button
             onClick={() => handleViewModeChange('3d')}
-            className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+            className={`flex items-center space-x-1.5 px-2 sm:px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
               mapMode === '3d'
                 ? 'bg-[#708238] text-white shadow-md shadow-[#708238]/40 font-bold'
                 : 'text-slate-400 hover:text-slate-200 hover:bg-[#182313]'
@@ -711,7 +711,7 @@ export const BioCarbonGISMap: React.FC<BioCarbonGISMapProps> = ({
       </div>
 
       {/* FLOATING MAP CONTROLS (Top Right of Map) */}
-      <div className="absolute right-5 top-20 z-30 flex flex-col items-center space-y-2 bg-[#0a0f0a]/95 p-1.5 rounded-2xl border border-[#283618] shadow-2xl">
+      <div className="absolute right-2 sm:right-5 top-28 sm:top-20 z-30 flex flex-col items-center space-y-2 bg-[#0a0f0a]/95 p-1.5 rounded-2xl border border-[#283618] shadow-2xl">
         <button
           onClick={() => mapRef.current?.zoomIn()}
           disabled={zoomLevel >= maxZoomLimit}

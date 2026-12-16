@@ -32,14 +32,14 @@ export const BioCarbonSidebar: React.FC<BioCarbonSidebarProps> = ({
   ];
 
   return (
-    <aside className="w-56 h-[calc(100vh-60px)] bg-[#080c08] border-r border-[#283618]/70 p-3 flex flex-col justify-between sticky top-[60px] z-40 select-none flex-shrink-0">
+    <aside className="w-full md:w-56 md:h-[calc(100vh-60px)] bg-[#080c08] border-b md:border-b-0 md:border-r border-[#283618]/70 p-2 md:p-3 flex md:flex-col items-center md:items-stretch justify-between sticky top-[60px] z-40 select-none flex-shrink-0">
       {/* Upper Sidebar Navigation Menu List */}
-      <div>
-        <span className="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-widest px-3 block mb-2">
+      <div className="min-w-0 flex-1 md:flex-none">
+        <span className="hidden md:block text-[10px] font-mono font-bold text-slate-500 uppercase tracking-widest px-3 mb-2">
           Platform Views
         </span>
 
-        <div className="space-y-1">
+        <div className="flex gap-1 overflow-x-auto md:block md:space-y-1">
           {menuItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -48,7 +48,7 @@ export const BioCarbonSidebar: React.FC<BioCarbonSidebarProps> = ({
               <button
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                className={`w-auto md:w-full shrink-0 flex items-center space-x-2 md:space-x-3 px-3 md:px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                   isActive
                     ? 'bg-gradient-to-r from-[#283618] to-[#1c2710] text-[#d9ed92] border border-[#708238]/60 shadow-lg shadow-[#283618]/30'
                     : 'text-slate-400 hover:text-slate-200 hover:bg-[#151f11]/70'
@@ -63,7 +63,7 @@ export const BioCarbonSidebar: React.FC<BioCarbonSidebarProps> = ({
       </div>
 
       {/* Bottom Controls & Callout Card */}
-      <div className="space-y-3 pt-4 border-t border-[#283618]/60">
+      <div className="flex items-center md:block md:space-y-3 md:pt-4 md:border-t border-[#283618]/60">
         {/* Dark / Light Mode Toggle Switch */}
         <div
           onClick={onToggleDarkMode}
@@ -75,9 +75,10 @@ export const BioCarbonSidebar: React.FC<BioCarbonSidebarProps> = ({
               onToggleDarkMode();
             }
           }}
-          className="flex items-center justify-between px-3.5 py-2 bg-[#12190f] rounded-xl border border-[#283618] hover:border-[#708238]/60 text-xs cursor-pointer transition-colors"
+          aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+          className="flex shrink-0 items-center justify-between gap-2 md:gap-0 px-2 md:px-3.5 py-2 md:bg-[#12190f] rounded-xl md:border md:border-[#283618] hover:border-[#708238]/60 text-xs cursor-pointer transition-colors"
         >
-          <div className="flex items-center space-x-2 text-slate-300 font-medium">
+          <div className="hidden md:flex items-center space-x-2 text-slate-300 font-medium">
             {darkMode ? (
               <Moon className="w-3.5 h-3.5 text-[#a3be8c]" />
             ) : (
@@ -100,7 +101,7 @@ export const BioCarbonSidebar: React.FC<BioCarbonSidebarProps> = ({
         </div>
 
         {/* Bottom Callout Card */}
-        <div className="relative rounded-2xl p-3.5 bg-gradient-to-b from-[#162013] to-[#0c130b] border border-[#283618] overflow-hidden shadow-xl">
+        <div className="relative hidden md:block rounded-2xl p-3.5 bg-gradient-to-b from-[#162013] to-[#0c130b] border border-[#283618] overflow-hidden shadow-xl">
           <div className="absolute top-0 right-0 p-2 opacity-10">
             <Leaf className="w-16 h-16 text-[#a3be8c]" />
           </div>

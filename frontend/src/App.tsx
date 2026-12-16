@@ -160,7 +160,7 @@ export function App() {
       {activeTab === 'landing' ? (
         <LandingPage onEnterPlatform={() => handleTabChange('dashboard')} />
       ) : (
-        <div className="flex w-full min-h-[calc(100vh-60px)]">
+        <div className="flex w-full min-h-[calc(100vh-60px)] flex-col md:flex-row">
           
           {/* Left Vertical Sidebar */}
           <BioCarbonSidebar
@@ -171,7 +171,7 @@ export function App() {
           />
 
           {/* Main Dashboard Workspace */}
-          <main className="flex-1 p-5 lg:p-8 overflow-y-auto min-w-0">
+          <main className="flex-1 w-full p-3 sm:p-5 lg:p-8 overflow-y-auto min-w-0">
             
             {activeTab === 'dashboard' && (
               <div className="space-y-7 lg:space-y-8 max-w-[1720px] mx-auto">

@@ -77,7 +77,7 @@ export const DemoScenarioWalker: React.FC<DemoScenarioWalkerProps> = ({
     return (
       <button
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-6 right-6 z-50 px-4 py-2.5 bg-gradient-to-r from-[#6b8e23] to-[#84a948] text-slate-950 font-bold text-xs rounded-full shadow-lg shadow-[#6b8e23]/30 flex items-center space-x-2 hover:scale-105 transition-transform cursor-pointer"
+        className="fixed bottom-3 right-3 sm:bottom-6 sm:right-6 z-50 px-3 sm:px-4 py-2.5 bg-gradient-to-r from-[#6b8e23] to-[#84a948] text-slate-950 font-bold text-xs rounded-full shadow-lg shadow-[#6b8e23]/30 flex items-center space-x-2 hover:scale-105 transition-transform cursor-pointer"
       >
         <Sparkles className="w-4 h-4" />
         <span>Guided Walkthrough</span>
@@ -104,21 +104,21 @@ export const DemoScenarioWalker: React.FC<DemoScenarioWalkerProps> = ({
   };
 
   return (
-    <div className="fixed bottom-6 inset-x-4 max-w-2xl mx-auto z-50 glass-panel-glow rounded-2xl p-4 border border-[#708238]/60 bg-[#0d140b]/95 shadow-2xl">
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center space-x-3">
+    <div className="fixed bottom-3 sm:bottom-6 inset-x-3 sm:inset-x-4 max-w-2xl mx-auto z-50 glass-panel-glow rounded-2xl p-3 sm:p-4 border border-[#708238]/60 bg-[#0d140b]/95 shadow-2xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="flex items-center space-x-3 min-w-0">
           <div className="w-8 h-8 rounded-xl bg-[#84a948] text-slate-950 flex items-center justify-center font-mono font-bold text-xs">
             {currentStep + 1}/{steps.length}
           </div>
-          <div>
+          <div className="min-w-0">
             <h4 className="text-xs font-bold text-white font-mono flex items-center gap-1">
-              <span>{step.title}</span>
+              <span className="truncate">{step.title}</span>
             </h4>
             <p className="text-[11px] text-slate-300 line-clamp-1">{step.desc}</p>
           </div>
         </div>
 
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center justify-end space-x-2">
           <button
             onClick={handlePrev}
             disabled={isFirst}
