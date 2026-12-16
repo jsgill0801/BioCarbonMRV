@@ -207,20 +207,22 @@ class LakeCatalogProvider:
             wait_seconds = 1.05 - (time.monotonic() - self._last_nominatim_request)
             if wait_seconds > 0:
                 time.sleep(wait_seconds)
-            response = requests.get(
-                NOMINATIM_SEARCH_URL,
-                params={
-                    "q": query,
-                    "format": "jsonv2",
-                    "limit": min(10, max(1, limit)),
-                    "polygon_geojson": 1,
-                    "addressdetails": 1,
-                    "extratags": 1,
-                },
-                headers={"User-Agent": "BioCarbonMRV/1.0 (water-body data catalog)"},
-                timeout=settings.EXTERNAL_API_TIMEOUT_SECONDS,
-            )
-            self._last_nominatim_request = time.monotonic()
+            try:
+                response = requests.get(
+                    NOMINATIM_SEARCH_URL,
+                    params={
+                        "q": query,
+                        "format": "jsonv2",
+                        "limit": min(10, max(1, limit)),
+                        "polygon_geojson": 1,
+                        "addressdetails": 1,
+                        "extratags": 1,
+                    },
+                    headers={"User-Agent": "BioCarbonMRV/1.0 (water-body data catalog)"},
+                    timeout=max(settings.EXTERNAL_API_TIMEOUT_SECONDS, 15.0),
+                )
+            finally:
+                self._last_nominatim_request = time.monotonic()
         response.raise_for_status()
         results = response.json()
         candidates = []
