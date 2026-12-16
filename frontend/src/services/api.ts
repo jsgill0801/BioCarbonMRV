@@ -2,11 +2,8 @@ import type {
   Farm, Pond, SensorReading, BiomassFusion, CO2Sequestration,
   AnomalyDiagnosis, VerificationScore, CarbonPassport,
   BiomassFate, CryptoAnchor, SpeciesDetection, NWDPEnvironmentalContext,
-  LiveSettings, CitySuggestion, WaterBodyCandidate, WaterBodyVerification,
-  WaterBodySelection
+  LiveSettings, CitySuggestion
 } from '../types';
-
-const DEPLOYED_API_BASE_URL = 'https://biocarbon-mrv-backend.onrender.com/api/v1';
 
 const normalizeApiBaseUrl = (rawUrl?: string): string => {
   if (!rawUrl || !rawUrl.trim()) {
@@ -16,7 +13,7 @@ const normalizeApiBaseUrl = (rawUrl?: string): string => {
     ) {
       return 'http://localhost:8000/api/v1';
     }
-    return DEPLOYED_API_BASE_URL;
+    return '/api/v1';
   }
   const trimmed = rawUrl.trim().replace(/\/+$/, '');
   if (/\/api\/v1$/i.test(trimmed) || /\/api$/i.test(trimmed)) {
@@ -189,72 +186,4 @@ export async function searchCities(query: string): Promise<CitySuggestion[]> {
   if (!res.ok) return [];
   const data = await res.json();
   return data.results || [];
-}
-
-async function getApiError(response: Response, fallback: string): Promise<Error> {
-  try {
-    const body = await response.json();
-    const detail = body?.detail;
-    if (typeof detail === 'string') return new Error(detail);
-    if (detail && typeof detail === 'object') {
-      return new Error(detail.message || JSON.stringify(detail));
-    }
-  } catch {
-    return new Error(`${fallback}: ${response.statusText}`);
-  }
-  return new Error(`${fallback}: ${response.statusText}`);
-}
-
-export async function searchWaterBodies(query: string): Promise<WaterBodyCandidate[]> {
-  const res = await fetch(`${API_BASE_URL}/water-bodies/catalog/search?q=${encodeURIComponent(query)}`);
-  if (!res.ok) throw await getApiError(res, 'Water-body search failed');
-  return await res.json();
-}
-
-export async function browseWaterBodies(
-  latitude: number,
-  longitude: number,
-  radiusMeters = 15000
-): Promise<WaterBodyCandidate[]> {
-  const params = new URLSearchParams({
-    lat: String(latitude),
-    lon: String(longitude),
-    radius_m: String(radiusMeters),
-    limit: '50'
-  });
-  const res = await fetch(`${API_BASE_URL}/water-bodies/catalog/browse?${params}`);
-  if (!res.ok) throw await getApiError(res, 'Water-body browse failed');
-  return await res.json();
-}
-
-export async function verifyWaterBody(candidateId: string): Promise<WaterBodyVerification> {
-  const res = await fetch(
-    `${API_BASE_URL}/water-bodies/catalog/${encodeURIComponent(candidateId)}/verify`,
-    { method: 'POST' }
-  );
-  if (!res.ok) throw await getApiError(res, 'Water-body coverage check failed');
-  return await res.json();
-}
-
-export async function fetchSelectedWaterBodies(farmId = 'ALG-001'): Promise<WaterBodySelection[]> {
-  const res = await fetch(`${API_BASE_URL}/water-bodies/selected?farm_id=${encodeURIComponent(farmId)}`);
-  if (!res.ok) throw await getApiError(res, 'Selected water bodies could not be loaded');
-  return await res.json();
-}
-
-export async function setWaterBodyActive(
-  candidateId: string,
-  isActive: boolean,
-  farmId = 'ALG-001'
-): Promise<WaterBodySelection> {
-  const res = await fetch(
-    `${API_BASE_URL}/water-bodies/${encodeURIComponent(candidateId)}/active?farm_id=${encodeURIComponent(farmId)}`,
-    {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ is_active: isActive })
-    }
-  );
-  if (!res.ok) throw await getApiError(res, 'Water-body selection could not be updated');
-  return await res.json();
 }

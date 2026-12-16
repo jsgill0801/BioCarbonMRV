@@ -30,7 +30,6 @@ class Pond(Base):
     species = Column(String, default="Chlorella vulgaris")
     status = Column(String, default="HEALTHY") # HEALTHY, WARNING, CRITICAL, OFFLINE
     is_active = Column(Boolean, nullable=False, default=True, server_default=text("true"))
-    is_legacy_simulated = Column(Boolean, nullable=False, default=False, server_default=text("false"))
     baseline_biomass = Column(Float, default=1.0) # g/L
     current_biomass = Column(Float, default=1.8) # g/L
     latitude = Column(Float, nullable=True)
@@ -54,26 +53,6 @@ class Pond(Base):
             return json.loads(self.polygon_json)
         except Exception:
             return None
-
-
-class WaterBodySelection(Base):
-    __tablename__ = "water_body_selections"
-
-    water_body_id = Column(String, primary_key=True, index=True)
-    farm_id = Column(String, ForeignKey("farms.farm_id"), nullable=False, index=True)
-    name = Column(String, nullable=False)
-    osm_id = Column(String, nullable=False)
-    water_type = Column(String, nullable=True)
-    source = Column(String, nullable=False)
-    area_ha = Column(Float, nullable=False)
-    latitude = Column(Float, nullable=False)
-    longitude = Column(Float, nullable=False)
-    geometry_json = Column(Text, nullable=False)
-    verification_json = Column(Text, nullable=False)
-    is_active = Column(Boolean, nullable=False, default=True, server_default=text("true"))
-    added_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
-    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
-
 
 class SensorReading(Base):
     __tablename__ = "sensor_readings"

@@ -23,6 +23,7 @@ class Settings:
     LIVE_WEATHER_CACHE_SECONDS: int = int(os.getenv("LIVE_WEATHER_CACHE_SECONDS", "300"))
     LIVE_SATELLITE_ENABLED: bool = os.getenv("LIVE_SATELLITE_ENABLED", "true").lower() == "true"
     LIVE_SATELLITE_CACHE_SECONDS: int = int(os.getenv("LIVE_SATELLITE_CACHE_SECONDS", "1800"))
+    TELEMETRY_INTERVAL_SECONDS: float = float(os.getenv("TELEMETRY_INTERVAL_SECONDS", "3.5"))
     EXTERNAL_API_TIMEOUT_SECONDS: float = float(os.getenv("EXTERNAL_API_TIMEOUT_SECONDS", "6.0"))
 
     # MRV Carbon Parameters
@@ -60,6 +61,7 @@ class Settings:
                 "live_weather_cache_seconds": self.LIVE_WEATHER_CACHE_SECONDS,
                 "live_satellite_enabled": self.LIVE_SATELLITE_ENABLED,
                 "live_satellite_cache_seconds": self.LIVE_SATELLITE_CACHE_SECONDS,
+                "telemetry_interval_seconds": self.TELEMETRY_INTERVAL_SECONDS,
                 "external_api_timeout_seconds": self.EXTERNAL_API_TIMEOUT_SECONDS,
             }
 
@@ -72,6 +74,7 @@ class Settings:
         live_weather_cache_seconds: Optional[int] = None,
         live_satellite_enabled: Optional[bool] = None,
         live_satellite_cache_seconds: Optional[int] = None,
+        telemetry_interval_seconds: Optional[float] = None,
         external_api_timeout_seconds: Optional[float] = None,
     ) -> Dict[str, Any]:
         with self._lock:
@@ -92,6 +95,8 @@ class Settings:
                 self.LIVE_SATELLITE_ENABLED = bool(live_satellite_enabled)
             if live_satellite_cache_seconds is not None:
                 self.LIVE_SATELLITE_CACHE_SECONDS = max(30, int(live_satellite_cache_seconds))
+            if telemetry_interval_seconds is not None:
+                self.TELEMETRY_INTERVAL_SECONDS = max(1.0, float(telemetry_interval_seconds))
             if external_api_timeout_seconds is not None:
                 self.EXTERNAL_API_TIMEOUT_SECONDS = max(1.0, float(external_api_timeout_seconds))
             return self.get_live_settings()

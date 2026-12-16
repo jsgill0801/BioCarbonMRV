@@ -7,6 +7,7 @@ from sqlalchemy.pool import StaticPool
 
 from app.api.endpoints import (
     get_available_farm_ponds,
+    get_farm_ponds,
     update_farm_pond_activation,
 )
 from app.db.database import Base
@@ -76,19 +77,31 @@ class TestPondActivation(unittest.TestCase):
                 )
             )
 
-    def test_unverified_ponds_cannot_be_added_through_legacy_endpoint(self):
-        with self.assertRaises(HTTPException) as raised:
-            get_available_farm_ponds("F1")
-        self.assertEqual(raised.exception.status_code, 410)
+    def test_available_list_requires_location_and_sensor_history(self):
+        available = get_available_farm_ponds("F1", self.session)
+        self.assertEqual([pond.pond_id for pond in available], ["P01", "P02"])
 
-        with self.assertRaises(HTTPException) as raised:
-            update_farm_pond_activation(
-                "F1",
-                "P02",
-                PondActivationUpdateSchema(is_active=True),
-                self.session,
-            )
-        self.assertEqual(raised.exception.status_code, 409)
+    def test_activation_persists_and_active_listing_tracks_selection(self):
+        activated = update_farm_pond_activation(
+            "F1",
+            "P02",
+            PondActivationUpdateSchema(is_active=True),
+            self.session,
+        )
+
+        self.assertTrue(activated.is_active)
+        self.assertEqual([pond.pond_id for pond in get_farm_ponds("F1", self.session)], ["P01", "P02"])
+        self.assertEqual(self.session.get(Farm, "F1").number_of_ponds, 2)
+
+        update_farm_pond_activation(
+            "F1",
+            "P02",
+            PondActivationUpdateSchema(is_active=False),
+            self.session,
+        )
+        self.session.expire_all()
+        self.assertFalse(self.session.get(Pond, "P02").is_active)
+        self.assertEqual([pond.pond_id for pond in get_farm_ponds("F1", self.session)], ["P01"])
 
     def test_ineligible_body_cannot_be_activated(self):
         for pond_id in ("P03", "P04"):

@@ -1,5 +1,5 @@
 services:
-  # FastAPI backend for source-verified water-body catalog and Sentinel-2 analysis.
+  # FastAPI Python Backend Service (Persistent Container for WebSockets & 3.5s Telemetry Loop)
   - type: web
     name: biocarbon-mrv-backend
     env: python
