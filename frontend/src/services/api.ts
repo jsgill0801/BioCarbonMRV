@@ -47,6 +47,29 @@ export async function fetchFarmPonds(farmId: string = 'ALG-001'): Promise<Pond[]
   return await res.json();
 }
 
+export async function fetchAvailableFarmPonds(farmId: string = 'ALG-001'): Promise<Pond[]> {
+  const res = await fetch(`${API_BASE_URL}/farms/${farmId}/ponds/available`);
+  if (!res.ok) throw new Error(`Failed to fetch water bodies with available data for farm ${farmId}`);
+  return await res.json();
+}
+
+export async function updateFarmPondActivation(
+  pondId: string,
+  isActive: boolean,
+  farmId: string = 'ALG-001'
+): Promise<Pond> {
+  const res = await fetch(`${API_BASE_URL}/farms/${farmId}/ponds/${pondId}/active`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ is_active: isActive })
+  });
+  if (!res.ok) {
+    const error = await res.json();
+    throw new Error(error.detail || `Failed to update water body ${pondId}`);
+  }
+  return await res.json();
+}
+
 export async function fetchLatestSensor(pondId: string): Promise<SensorReading> {
   const res = await fetch(`${API_BASE_URL}/ponds/${pondId}/sensors/latest`);
   if (!res.ok) throw new Error(`Failed to fetch latest sensor reading for pond ${pondId}`);

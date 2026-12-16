@@ -12,7 +12,7 @@ from app.schemas.schemas import (
     FarmSchema, PondSchema, SensorReadingSchema, BiomassPredictionSchema,
     CO2SequestrationSchema, AnomalyEventSchema, VerificationScoreSchema,
     CarbonPassportSchema, FusionWeightsSchema, NWDPStationSchema,
-    LiveSettingsSchema, LiveSettingsUpdateSchema
+    LiveSettingsSchema, LiveSettingsUpdateSchema, PondActivationUpdateSchema
 )
 from app.data.providers.nwdp import nwdp_provider
 from app.data.providers.cpcb import cpcb_provider
@@ -32,6 +32,30 @@ from app.services.verification_engine import verification_engine
 from app.services.report_generator import report_generator
 
 router = APIRouter()
+
+def _active_farm_ponds_query(db: Session, farm_id: str):
+    return (
+        db.query(Pond)
+        .filter_by(farm_id=farm_id, is_active=True)
+        .order_by(Pond.pond_id.asc())
+    )
+
+
+def _available_farm_ponds_query(db: Session, farm_id: str):
+    sensor_history_exists = db.query(SensorReading.pond_id).filter(
+        SensorReading.pond_id == Pond.pond_id
+    ).exists()
+    return (
+        db.query(Pond)
+        .filter(
+            Pond.farm_id == farm_id,
+            Pond.latitude.isnot(None),
+            Pond.longitude.isnot(None),
+            sensor_history_exists,
+        )
+        .order_by(Pond.pond_id.asc())
+    )
+
 
 # ---------------- WEBSOCKET TELEMETRY STREAM ----------------
 @router.websocket("/ws/telemetry")
@@ -118,7 +142,7 @@ def refresh_live_data_feeds(db: Session = Depends(get_db)):
         aoi_lon=settings.AOI_LON,
         force_refresh=True,
     )
-    ponds = db.query(Pond).filter_by(farm_id="ALG-001").order_by(Pond.pond_id.asc()).all()
+    ponds = _active_farm_ponds_query(db, "ALG-001").all()
     return {
         "status": "refreshed",
         "settings": settings.get_live_settings(),
@@ -346,7 +370,50 @@ def get_farm(farm_id: str, db: Session = Depends(get_db)):
 # ---------------- PONDS ----------------
 @router.get("/farms/{farm_id}/ponds", response_model=List[PondSchema])
 def get_farm_ponds(farm_id: str, db: Session = Depends(get_db)):
-    return db.query(Pond).filter_by(farm_id=farm_id).all()
+    return _active_farm_ponds_query(db, farm_id).all()
+
+
+@router.get("/farms/{farm_id}/ponds/available", response_model=List[PondSchema])
+def get_available_farm_ponds(farm_id: str, db: Session = Depends(get_db)):
+    """Returns mapped water bodies that already have sensor history."""
+    return _available_farm_ponds_query(db, farm_id).all()
+
+
+@router.patch(
+    "/farms/{farm_id}/ponds/{pond_id}/active",
+    response_model=PondSchema,
+)
+def update_farm_pond_activation(
+    farm_id: str,
+    pond_id: str,
+    payload: PondActivationUpdateSchema,
+    db: Session = Depends(get_db),
+):
+    pond = db.query(Pond).filter_by(farm_id=farm_id, pond_id=pond_id).first()
+    if not pond:
+        raise HTTPException(status_code=404, detail="Water body not found")
+
+    if payload.is_active and not _available_farm_ponds_query(db, farm_id).filter_by(pond_id=pond_id).first():
+        raise HTTPException(
+            status_code=409,
+            detail="Water body cannot be added without mapped coordinates and sensor history",
+        )
+
+    if pond.is_active and not payload.is_active:
+        active_count = _active_farm_ponds_query(db, farm_id).count()
+        if active_count <= 1:
+            raise HTTPException(status_code=409, detail="At least one water body must remain active")
+
+    pond.is_active = payload.is_active
+    db.flush()
+    farm = db.query(Farm).filter_by(farm_id=farm_id).first()
+    active_ponds = _active_farm_ponds_query(db, farm_id).all()
+    if farm:
+        farm.number_of_ponds = len(active_ponds)
+        farm.area = round(sum(active_pond.area for active_pond in active_ponds), 2)
+    db.commit()
+    db.refresh(pond)
+    return pond
 
 @router.get("/ponds/{pond_id}", response_model=PondSchema)
 def get_pond(pond_id: str, db: Session = Depends(get_db)):
@@ -386,7 +453,7 @@ def trigger_sensor_simulation_tick(db: Session = Depends(get_db)):
     """
     Triggers a live telemetry tick across all ponds to update sensor streams in real-time.
     """
-    ponds = db.query(Pond).all()
+    ponds = db.query(Pond).filter(Pond.is_active.is_(True)).all()
     updated = []
     for pond in ponds:
         reading = sensor_simulator.generate_live_reading(db, pond)
@@ -543,7 +610,7 @@ def get_pond_carbon_sequestration(pond_id: str, db: Session = Depends(get_db)):
 
 @router.get("/farms/{farm_id}/carbon", response_model=CO2SequestrationSchema)
 def get_farm_carbon_sequestration(farm_id: str, db: Session = Depends(get_db)):
-    ponds = db.query(Pond).filter_by(farm_id=farm_id).all()
+    ponds = _active_farm_ponds_query(db, farm_id).all()
     if not ponds:
         raise HTTPException(status_code=404, detail="Farm ponds not found")
     
@@ -589,7 +656,12 @@ def get_pond_anomalies(pond_id: str, db: Session = Depends(get_db)):
 
 @router.get("/farms/{farm_id}/anomalies")
 def get_farm_anomalies(farm_id: str, db: Session = Depends(get_db)):
-    events = db.query(AnomalyEvent).all()
+    events = (
+        db.query(AnomalyEvent)
+        .join(Pond, AnomalyEvent.pond_id == Pond.pond_id)
+        .filter(Pond.farm_id == farm_id, Pond.is_active.is_(True))
+        .all()
+    )
     return events
 
 # ---------------- VERIFICATION ENGINE ----------------
@@ -614,7 +686,7 @@ def get_pond_verification(pond_id: str, db: Session = Depends(get_db)):
 
 @router.get("/farms/{farm_id}/verification", response_model=VerificationScoreSchema)
 def get_farm_verification(farm_id: str, db: Session = Depends(get_db)):
-    ponds = db.query(Pond).filter_by(farm_id=farm_id).all()
+    ponds = _active_farm_ponds_query(db, farm_id).all()
     if not ponds:
         raise HTTPException(status_code=404, detail="Farm ponds not found")
     verifications = [get_pond_verification(p.pond_id, db=db) for p in ponds]
@@ -651,7 +723,12 @@ def get_farm_carbon_passport(farm_id: str, db: Session = Depends(get_db)):
     
     farm_carbon = get_farm_carbon_sequestration(farm_id, db=db)
     verification = get_farm_verification(farm_id, db=db)
-    anomalies_count = db.query(AnomalyEvent).count()
+    anomalies_count = (
+        db.query(AnomalyEvent)
+        .join(Pond, AnomalyEvent.pond_id == Pond.pond_id)
+        .filter(Pond.farm_id == farm_id, Pond.is_active.is_(True))
+        .count()
+    )
 
     total_biomass_tonnes = round(farm_carbon["current_biomass_kg"] / 1000.0, 2)
     estimated_co2_tonnes = round(farm_carbon["co2_captured_kg"] / 1000.0, 2)

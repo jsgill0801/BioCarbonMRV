@@ -84,7 +84,7 @@ export const BioCarbonBottomKPIs: React.FC<BioCarbonBottomKPIsProps> = ({
           <div className="text-3xl font-extrabold text-white font-mono tracking-tight">
             {totalBiomassTonnes.toFixed(2)} <span className="text-xs text-[#d9ed92] font-semibold">tonnes</span>
           </div>
-          <span className="text-[11px] font-mono text-[#a3be8c] font-semibold">6 Raceway Ponds</span>
+          <span className="text-[11px] font-mono text-[#a3be8c] font-semibold">{ponds.length} Active Water Bodies</span>
         </div>
 
         <p className="text-[11px] text-slate-400 mt-2 leading-relaxed">
@@ -130,7 +130,7 @@ export const BioCarbonBottomKPIs: React.FC<BioCarbonBottomKPIsProps> = ({
 
         <div className="flex items-baseline justify-between mt-3">
           <div className="text-3xl font-extrabold text-white font-mono tracking-tight">
-            {healthyCount} <span className="text-xs text-slate-400 font-normal">/ {ponds.length || 6} Healthy</span>
+            {healthyCount} <span className="text-xs text-slate-400 font-normal">/ {ponds.length} Healthy</span>
           </div>
           <span className="text-[11px] font-mono text-amber-400 font-semibold">
             {warningCount > 0 ? `${warningCount} Warning` : '0 Warn'}

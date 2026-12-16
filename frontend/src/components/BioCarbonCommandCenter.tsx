@@ -112,7 +112,7 @@ export const BioCarbonCommandCenter: React.FC<BioCarbonCommandCenterProps> = ({
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-xs font-bold text-white">All 6 Raceway Ponds Optimal</h3>
+              <h3 className="text-xs font-bold text-white">All {ponds.length} Active Water Bodies Optimal</h3>
               <p className="text-[11px] text-slate-400">Photosynthetic biomass growth and CO₂ fixation within normal variance</p>
             </div>
           </div>

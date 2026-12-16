@@ -15,11 +15,21 @@ import { DemoScenarioWalker } from './components/DemoScenarioWalker';
 import { BioCarbonPondFleetGrid } from './components/BioCarbonPondFleetGrid';
 import { useTelemetryWebSocket } from './services/websocket';
 import type { Pond, CO2Sequestration, VerificationScore, NWDPEnvironmentalContext } from './types';
-import { fetchFarmPonds, fetchFarmCarbon, fetchFarmVerification, fetchNWDPContext, triggerSensorTick } from './services/api';
+import {
+  fetchFarmPonds,
+  fetchAvailableFarmPonds,
+  updateFarmPondActivation,
+  fetchFarmCarbon,
+  fetchFarmVerification,
+  fetchNWDPContext,
+  triggerSensorTick
+} from './services/api';
 
 export function App() {
   const [activeTab, setActiveTab] = useState<string>('landing');
   const [ponds, setPonds] = useState<Pond[]>([]);
+  const [availablePonds, setAvailablePonds] = useState<Pond[] | null>(null);
+  const [availablePondsError, setAvailablePondsError] = useState<string | null>(null);
   const [carbonData, setCarbonData] = useState<CO2Sequestration | null>(null);
   const [verificationData, setVerificationData] = useState<VerificationScore | null>(null);
   const [nwdpContext, setNwdpContext] = useState<NWDPEnvironmentalContext | null>(null);
@@ -70,6 +80,16 @@ export function App() {
   // Initial load & REST polling loop fallback if WebSocket disconnected
   useEffect(() => {
     const loadData = async () => {
+      const availablePondsRequest = fetchAvailableFarmPonds()
+        .then((available) => {
+          setAvailablePonds(available);
+          setAvailablePondsError(null);
+        })
+        .catch((availableError) => {
+          console.error('Failed to load water bodies with available data:', availableError);
+          setAvailablePonds(null);
+          setAvailablePondsError('Could not load eligible water bodies. Please retry by refreshing the page.');
+        });
       try {
         const [pData, cData, vData, nData] = await Promise.all([
           fetchFarmPonds(),
@@ -84,6 +104,7 @@ export function App() {
       } catch (err) {
         console.error(err);
       }
+      await availablePondsRequest;
     };
 
     loadData();
@@ -111,6 +132,36 @@ export function App() {
     if (pondId) setEvidencePondId(pondId);
     if (closeTwin) setSelectedPond(null);
     setIsEvidenceOpen(true);
+  };
+
+  const handlePondActivationChange = async (pondId: string, isActive: boolean) => {
+    const updatedPond = await updateFarmPondActivation(pondId, isActive);
+    setAvailablePonds((current) =>
+      current
+        ? current.map((pond) => (pond.pond_id === updatedPond.pond_id ? updatedPond : pond))
+        : [updatedPond]
+    );
+    setAvailablePondsError(null);
+    setPonds((current) => {
+      const remaining = current.filter((pond) => pond.pond_id !== updatedPond.pond_id);
+      return updatedPond.is_active
+        ? [...remaining, updatedPond].sort((a, b) => a.pond_id.localeCompare(b.pond_id))
+        : remaining;
+    });
+    if (!isActive) {
+      setSelectedPond((current) => current?.pond_id === pondId ? null : current);
+    }
+
+    try {
+      const [updatedCarbon, updatedVerification] = await Promise.all([
+        fetchFarmCarbon(),
+        fetchFarmVerification()
+      ]);
+      setCarbonData(updatedCarbon);
+      setVerificationData(updatedVerification);
+    } catch (err) {
+      console.error('Water body selection changed, but farm summary refresh failed:', err);
+    }
   };
 
   // Universal Escape key safeguard for all active overlays
@@ -151,6 +202,14 @@ export function App() {
               setVerificationData(vData);
             } catch (err) {
               console.error(err);
+            }
+            try {
+              setAvailablePonds(await fetchAvailableFarmPonds());
+              setAvailablePondsError(null);
+            } catch (err) {
+              console.error('Failed to refresh available water bodies:', err);
+              setAvailablePonds(null);
+              setAvailablePondsError('Could not load eligible water bodies. Please refresh the page.');
             }
           }}
         />
@@ -201,7 +260,10 @@ export function App() {
                   <div className="w-full lg:w-[60%] flex-[6] min-w-0 flex flex-col">
                     <BioCarbonPondFleetGrid
                       ponds={ponds}
+                      availablePonds={availablePonds}
+                      availablePondsError={availablePondsError}
                       onSelectPond={setSelectedPond}
+                      onTogglePond={handlePondActivationChange}
                       selectedPondId={selectedPond?.pond_id}
                     />
                   </div>

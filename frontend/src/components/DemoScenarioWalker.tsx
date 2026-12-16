@@ -31,7 +31,7 @@ export const DemoScenarioWalker: React.FC<DemoScenarioWalkerProps> = ({
     },
     {
       title: 'Step 2: Local Water Bodies & Twin',
-      desc: 'View the 6 discovered local ponds & lakes and inspect their satellite boundaries.',
+      desc: `View ${ponds.length} active water bodies and inspect their satellite boundaries.`,
       action: () => {
         onCloseModals?.();
         setActiveTab('farm_map');

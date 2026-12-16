@@ -70,7 +70,7 @@ async def background_sensor_simulation_loop():
             await asyncio.sleep(settings.TELEMETRY_INTERVAL_SECONDS)
             db = SessionLocal()
             try:
-                ponds = db.query(Pond).all()
+                ponds = db.query(Pond).filter(Pond.is_active.is_(True)).all()
                 
                 # Fetch latest environmental context (live Open-Meteo or NWDP fallback)
                 env_context = environmental_pipeline.get_environmental_context(

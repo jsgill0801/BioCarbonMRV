@@ -18,6 +18,7 @@ export interface Pond {
   depth: number;
   species: string;
   status: 'HEALTHY' | 'WARNING' | 'CRITICAL' | 'OFFLINE';
+  is_active: boolean;
   baseline_biomass: number;
   current_biomass: number;
   latitude?: number;

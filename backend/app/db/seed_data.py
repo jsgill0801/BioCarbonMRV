@@ -2,7 +2,7 @@ import json
 import random
 import math
 from datetime import datetime, timedelta, timezone
-from sqlalchemy import text
+from sqlalchemy import inspect, text
 from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.models.models import Farm, Pond, SensorReading, AnomalyEvent
@@ -12,9 +12,7 @@ from app.ml.biomass_model import biomass_ml_model
 
 
 def _ensure_pond_geo_columns() -> None:
-    """Safely adds geospatial columns to existing SQLite ponds tables without dropping data."""
-    if "sqlite" not in settings.DATABASE_URL:
-        return
+    """Safely adds geospatial and activation columns to existing ponds tables."""
     required = {
         "latitude": "FLOAT",
         "longitude": "FLOAT",
@@ -23,9 +21,10 @@ def _ensure_pond_geo_columns() -> None:
         "source": "VARCHAR",
         "osm_id": "VARCHAR",
         "polygon_json": "TEXT",
+        "is_active": "BOOLEAN NOT NULL DEFAULT TRUE",
     }
     with engine.begin() as conn:
-        cols = {row[1] for row in conn.execute(text("PRAGMA table_info(ponds)")).fetchall()}
+        cols = {column["name"] for column in inspect(conn).get_columns("ponds")}
         for col_name, col_type in required.items():
             if col_name not in cols:
                 conn.execute(text(f"ALTER TABLE ponds ADD COLUMN {col_name} {col_type}"))
@@ -69,8 +68,10 @@ def sync_local_ponds_for_aoi(
         pond.osm_id = match["osm_id"]
         pond.polygon_json = json.dumps(match["polygon"])
 
-    if farm and ponds:
-        farm.area = round(sum(p.area for p in ponds), 2)
+    if farm:
+        active_ponds = [pond for pond in ponds if pond.is_active]
+        farm.number_of_ponds = len(active_ponds)
+        farm.area = round(sum(pond.area for pond in active_ponds), 2)
 
     db.commit()
     return ponds

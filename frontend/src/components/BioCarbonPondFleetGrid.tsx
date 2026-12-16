@@ -1,10 +1,13 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import type { Pond } from '../types';
-import { Layers, Eye, Satellite } from 'lucide-react';
+import { Layers, Eye, Satellite, SlidersHorizontal, X, Plus, Minus } from 'lucide-react';
 
 interface BioCarbonPondFleetGridProps {
   ponds: Pond[];
+  availablePonds: Pond[] | null;
+  availablePondsError?: string | null;
   onSelectPond: (pond: Pond) => void;
+  onTogglePond: (pondId: string, isActive: boolean) => Promise<void>;
   selectedPondId?: string;
 }
 
@@ -19,12 +22,40 @@ const getSatelliteTileUrl = (lat?: number, lon?: number, zoom = 15): string | nu
 
 export const BioCarbonPondFleetGrid: React.FC<BioCarbonPondFleetGridProps> = ({
   ponds,
+  availablePonds,
+  availablePondsError,
   onSelectPond,
+  onTogglePond,
   selectedPondId
 }) => {
+  const [isManagerOpen, setIsManagerOpen] = useState(false);
+  const [updatingPondId, setUpdatingPondId] = useState<string | null>(null);
+  const [managerError, setManagerError] = useState<string | null>(null);
   const healthyCount = ponds.filter((p) => p.status === 'HEALTHY').length;
   const warningCount = ponds.filter((p) => p.status === 'WARNING').length;
   const criticalCount = ponds.filter((p) => p.status === 'CRITICAL').length;
+
+  useEffect(() => {
+    if (!isManagerOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsManagerOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isManagerOpen]);
+
+  const handleTogglePond = async (pond: Pond) => {
+    const nextIsActive = !pond.is_active;
+    setManagerError(null);
+    setUpdatingPondId(pond.pond_id);
+    try {
+      await onTogglePond(pond.pond_id, nextIsActive);
+    } catch (error) {
+      setManagerError(error instanceof Error ? error.message : 'Failed to update this water body.');
+    } finally {
+      setUpdatingPondId(null);
+    }
+  };
 
   return (
     <div className="w-full h-full bg-[#0c140c]/95 border border-[#233318]/90 rounded-3xl p-6 shadow-2xl flex flex-col justify-between">
@@ -38,27 +69,148 @@ export const BioCarbonPondFleetGrid: React.FC<BioCarbonPondFleetGridProps> = ({
             <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
               <span>Local Pond & Water Body Fleet</span>
               <span className="text-[10px] font-mono font-bold bg-[#16220e] text-[#d9ed92] border border-[#708238]/50 px-2.5 py-0.5 rounded-full">
-                {ponds.length} Discovered
+                {ponds.length} Active
               </span>
             </h3>
             <p className="text-[11px] text-slate-400 mt-0.5">
-              Nearby ponds & lakes with live satellite imagery · Click any pond for IoT & MRV details
+              Active water bodies with live imagery · Click any pond for IoT & MRV details
             </p>
           </div>
         </div>
 
-        <div className="flex items-center space-x-2.5 text-[10px] font-mono text-slate-400">
-          <span className="flex items-center gap-1.5 bg-[#060a06]/80 px-3 py-1 rounded-xl border border-[#233318]">
-            <span className="w-2 h-2 rounded-full bg-[#84a948]" /> {healthyCount} Healthy
-          </span>
-          <span className="flex items-center gap-1.5 bg-[#060a06]/80 px-3 py-1 rounded-xl border border-[#233318]">
-            <span className="w-2 h-2 rounded-full bg-amber-400" /> {warningCount} Warning
-          </span>
-          <span className="flex items-center gap-1.5 bg-[#060a06]/80 px-3 py-1 rounded-xl border border-[#233318]">
-            <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" /> {criticalCount} Critical
-          </span>
+        <div className="flex flex-col sm:items-end gap-2">
+          <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono text-slate-400">
+            <span className="flex items-center gap-1.5 bg-[#060a06]/80 px-3 py-1 rounded-xl border border-[#233318]">
+              <span className="w-2 h-2 rounded-full bg-[#84a948]" /> {healthyCount} Healthy
+            </span>
+            <span className="flex items-center gap-1.5 bg-[#060a06]/80 px-3 py-1 rounded-xl border border-[#233318]">
+              <span className="w-2 h-2 rounded-full bg-amber-400" /> {warningCount} Warning
+            </span>
+            <span className="flex items-center gap-1.5 bg-[#060a06]/80 px-3 py-1 rounded-xl border border-[#233318]">
+              <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" /> {criticalCount} Critical
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setManagerError(null);
+              setIsManagerOpen(true);
+            }}
+            className="inline-flex items-center gap-2 self-start sm:self-end px-3 py-2 rounded-xl bg-[#16220e] border border-[#708238]/60 text-[#d9ed92] text-xs font-semibold hover:bg-[#1c2710] transition-colors cursor-pointer"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            <span>Manage Water Bodies</span>
+          </button>
         </div>
       </div>
+
+      {isManagerOpen && (
+        <div
+          className="fixed inset-0 z-[70] bg-black/70 p-3 sm:p-6 flex items-center justify-center"
+          onClick={() => setIsManagerOpen(false)}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="water-body-manager-title"
+            className="w-full max-w-xl max-h-[85vh] overflow-hidden rounded-3xl border border-[#708238]/60 bg-[#0b120a] shadow-2xl flex flex-col"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <header className="flex items-start justify-between gap-4 p-5 sm:p-6 border-b border-[#283618]">
+              <div>
+                <h2 id="water-body-manager-title" className="text-base sm:text-lg font-extrabold text-white">
+                  Manage Water Bodies
+                </h2>
+                <p className="mt-1 text-xs text-slate-400">
+                  Only mapped water bodies with existing sensor history can be added. Removing one keeps its data.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsManagerOpen(false)}
+                aria-label="Close water body manager"
+                className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-[#182313] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </header>
+
+            <div className="overflow-y-auto p-4 sm:p-5 space-y-3">
+              {managerError && (
+                <p role="alert" className="rounded-xl border border-rose-800 bg-rose-950/50 p-3 text-xs text-rose-200">
+                  {managerError}
+                </p>
+              )}
+              {availablePondsError && (
+                <p role="alert" className="rounded-xl border border-rose-800 bg-rose-950/50 p-3 text-xs text-rose-200">
+                  {availablePondsError}
+                </p>
+              )}
+              {availablePonds === null ? (
+                <p className="py-6 text-center text-sm text-slate-400">
+                  {availablePondsError ? 'Water body data could not be loaded.' : 'Loading available water bodies...'}
+                </p>
+              ) : availablePonds.length === 0 ? (
+                <p className="py-6 text-center text-sm text-slate-400">
+                  No water bodies with both mapped locations and sensor history are available.
+                </p>
+              ) : (
+                availablePonds.map((pond) => {
+                  const isActive = pond.is_active;
+                  const isLastActive = isActive && ponds.length <= 1;
+                  const isUpdating = updatingPondId === pond.pond_id;
+                  return (
+                    <div
+                      key={pond.pond_id}
+                      className="flex items-center justify-between gap-3 rounded-2xl border border-[#283618] bg-[#10170d] p-3 sm:p-4"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="truncate text-sm font-bold text-white">{pond.name}</span>
+                          <span className="shrink-0 rounded-full border border-[#283618] px-2 py-0.5 text-[9px] font-mono text-slate-400">
+                            {pond.pond_id}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-[10px] text-slate-400">
+                          {pond.water_type || 'Water body'} · {pond.area.toFixed(2)} ha · {pond.current_biomass.toFixed(2)} g/L
+                        </p>
+                        <p className={`mt-1 text-[10px] font-semibold ${isActive ? 'text-[#a3be8c]' : 'text-slate-500'}`}>
+                          {isActive ? 'Included in dashboard metrics' : 'Available to add'}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleTogglePond(pond)}
+                        disabled={isUpdating || isLastActive}
+                        title={isLastActive ? 'At least one water body must remain active' : undefined}
+                        className={`shrink-0 inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer ${
+                          isActive
+                            ? 'bg-[#1a2415] text-slate-300 border border-[#34412a] hover:text-white'
+                            : 'bg-[#84a948] text-slate-950 hover:bg-[#99b83c]'
+                        }`}
+                      >
+                        {isActive ? <Minus className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+                        <span>{isActive ? 'Remove' : 'Add'}</span>
+                      </button>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            <footer className="border-t border-[#283618] p-4 sm:p-5 flex items-center justify-between gap-3">
+              <span className="text-[10px] text-slate-500">At least one water body must remain active.</span>
+              <button
+                type="button"
+                onClick={() => setIsManagerOpen(false)}
+                className="px-4 py-2 rounded-xl bg-[#84a948] text-slate-950 text-xs font-bold hover:bg-[#99b83c] cursor-pointer"
+              >
+                Done
+              </button>
+            </footer>
+          </section>
+        </div>
+      )}
 
       {/* 6 Local Pond Cards Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5 flex-1">

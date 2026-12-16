@@ -1,5 +1,5 @@
 import json
-from sqlalchemy import Column, String, Float, Integer, DateTime, ForeignKey, Text, Boolean
+from sqlalchemy import Column, String, Float, Integer, DateTime, ForeignKey, Text, Boolean, text
 from sqlalchemy.orm import relationship
 from datetime import datetime, timezone
 from app.db.database import Base
@@ -29,6 +29,7 @@ class Pond(Base):
     depth = Column(Float, nullable=False) # Meters (e.g. 0.35m)
     species = Column(String, default="Chlorella vulgaris")
     status = Column(String, default="HEALTHY") # HEALTHY, WARNING, CRITICAL, OFFLINE
+    is_active = Column(Boolean, nullable=False, default=True, server_default=text("true"))
     baseline_biomass = Column(Float, default=1.0) # g/L
     current_biomass = Column(Float, default=1.8) # g/L
     latitude = Column(Float, nullable=True)

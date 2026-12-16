@@ -24,6 +24,7 @@ class PondSchema(BaseModel):
     depth: float
     species: str
     status: str # HEALTHY, WARNING, CRITICAL, OFFLINE
+    is_active: bool = True
     baseline_biomass: float
     current_biomass: float
     latitude: Optional[float] = None
@@ -37,6 +38,9 @@ class PondSchema(BaseModel):
 
     class Config:
         from_attributes = True
+
+class PondActivationUpdateSchema(BaseModel):
+    is_active: bool
 
 class SensorReadingSchema(BaseModel):
     timestamp: datetime
