@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 from datetime import datetime
 
 class FarmSchema(BaseModel):
@@ -41,6 +41,32 @@ class PondSchema(BaseModel):
 
 class PondActivationUpdateSchema(BaseModel):
     is_active: bool
+
+
+class WaterBodyCandidateSchema(BaseModel):
+    candidate_id: str
+    osm_id: str
+    name: str
+    water_type: str
+    latitude: float
+    longitude: float
+    area_ha: float
+    source: str
+    distance_km: Optional[float] = None
+
+
+class WaterBodyActivationSchema(BaseModel):
+    is_active: bool
+
+
+class WaterBodySelectionSchema(WaterBodyCandidateSchema):
+    water_body_id: str
+    farm_id: str
+    is_active: bool
+    verification: Dict[str, Any]
+    added_at: Optional[datetime] = None
+    updated_at: Optional[datetime] = None
+
 
 class SensorReadingSchema(BaseModel):
     timestamp: datetime
@@ -160,7 +186,6 @@ class LiveSettingsSchema(BaseModel):
     live_weather_cache_seconds: int = Field(300, ge=10, le=86400)
     live_satellite_enabled: bool = True
     live_satellite_cache_seconds: int = Field(1800, ge=30, le=86400)
-    telemetry_interval_seconds: float = Field(3.5, ge=1.0, le=60.0)
     external_api_timeout_seconds: float = Field(6.0, ge=1.0, le=30.0)
 
 
@@ -172,5 +197,4 @@ class LiveSettingsUpdateSchema(BaseModel):
     live_weather_cache_seconds: Optional[int] = Field(None, ge=10, le=86400)
     live_satellite_enabled: Optional[bool] = None
     live_satellite_cache_seconds: Optional[int] = Field(None, ge=30, le=86400)
-    telemetry_interval_seconds: Optional[float] = Field(None, ge=1.0, le=60.0)
     external_api_timeout_seconds: Optional[float] = Field(None, ge=1.0, le=30.0)

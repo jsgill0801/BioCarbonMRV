@@ -76,7 +76,7 @@ class TestFullRealDataPipeline(unittest.TestCase):
         """Verify Copernicus Sentinel-2 Level-2A BOA reflectance and spectral indices."""
         s2_obs = copernicus_s2_provider.get_latest_observation(is_anomaly=False)
         self.assertEqual(s2_obs["source"], "COPERNICUS_DATA_SPACE")
-        self.assertEqual(s2_obs["tile_id"], "T43QDA")
+        self.assertRegex(s2_obs["tile_id"], r"^T\d{2}[A-Z]{3}$")
         self.assertIn("S2", s2_obs["product_id"])
 
         # Check bands

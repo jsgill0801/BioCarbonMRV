@@ -111,14 +111,13 @@ class TestLiveSettingsAndProviders(unittest.TestCase):
                         "data_mode": "HISTORICAL",
                         "aoi_lat": 23.02,
                         "aoi_lon": 70.13,
-                        "telemetry_interval_seconds": 5.0,
                     },
                 )
                 self.assertEqual(res_put.status_code, 200)
                 body = res_put.json()
                 self.assertEqual(body["data_mode"], "HISTORICAL")
                 self.assertAlmostEqual(body["aoi_lat"], 23.02)
-                self.assertAlmostEqual(body["telemetry_interval_seconds"], 5.0)
+                self.assertNotIn("telemetry_interval_seconds", body)
 
                 res_refresh = client.post("/api/v1/settings/live/refresh")
                 self.assertEqual(res_refresh.status_code, 200)
@@ -145,6 +144,12 @@ class TestLiveSettingsAndProviders(unittest.TestCase):
                     "id": 1001,
                     "center": {"lat": 23.227, "lon": 72.622},
                     "bounds": {"minlat": 23.226, "minlon": 72.621, "maxlat": 23.228, "maxlon": 72.623},
+                    "geometry": [
+                        {"lat": 23.226, "lon": 72.621},
+                        {"lat": 23.226, "lon": 72.623},
+                        {"lat": 23.228, "lon": 72.623},
+                        {"lat": 23.228, "lon": 72.621},
+                    ],
                     "tags": {"natural": "water", "water": "lake", "name": "Vavol Lake"},
                 },
                 {
@@ -152,6 +157,12 @@ class TestLiveSettingsAndProviders(unittest.TestCase):
                     "id": 1002,
                     "center": {"lat": 23.188, "lon": 72.628},
                     "bounds": {"minlat": 23.187, "minlon": 72.627, "maxlat": 23.189, "maxlon": 72.629},
+                    "geometry": [
+                        {"lat": 23.187, "lon": 72.627},
+                        {"lat": 23.187, "lon": 72.629},
+                        {"lat": 23.189, "lon": 72.629},
+                        {"lat": 23.189, "lon": 72.627},
+                    ],
                     "tags": {"natural": "water", "water": "pond", "name": "Lotus Pond"},
                 },
                 {
@@ -172,9 +183,8 @@ class TestLiveSettingsAndProviders(unittest.TestCase):
             self.assertEqual(len(discovered[0]["polygon"]), 5)
 
         with patch("app.data.providers.local_ponds.requests.post", side_effect=RuntimeError("offline")):
-            fallback = local_ponds_provider.discover_nearby_ponds(23.21, 72.63, limit=6, force_refresh=True)
-            self.assertEqual(len(fallback), 6)
-            self.assertEqual(fallback[0]["source"], "REGIONAL_ARCHIVE_FALLBACK")
+            with self.assertRaises(RuntimeError):
+                local_ponds_provider.discover_nearby_ponds(23.21, 72.63, limit=6, force_refresh=True)
 
 
 if __name__ == "__main__":

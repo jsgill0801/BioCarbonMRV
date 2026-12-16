@@ -33,6 +33,80 @@ export interface Pond {
   species_purity_pct?: number;
 }
 
+export interface WaterBodyCandidate {
+  candidate_id: string;
+  osm_id: string;
+  name: string;
+  water_type: string;
+  latitude: number;
+  longitude: number;
+  area_ha: number;
+  source: string;
+  distance_km?: number;
+}
+
+export interface SatelliteIndex {
+  value: number;
+  source_type: 'RETRIEVED';
+  unit: string;
+}
+
+export interface SatelliteObservation {
+  datetime: string;
+  scene_id: string;
+  cloud_cover_pct: number;
+  valid_pixel_count: number;
+  polygon_pixel_count: number;
+  water_pixel_fraction: number;
+  ndwi: SatelliteIndex;
+  mndwi: SatelliteIndex;
+  ndci: SatelliteIndex;
+}
+
+export interface WaterBodyVerification {
+  candidate_id: string;
+  eligible: boolean;
+  reasons: string[];
+  coverage: {
+    history: boolean;
+    sentinel2_imagery: boolean;
+    metrics: boolean;
+    ml_model: boolean;
+    chlorophyll_a: boolean;
+    turbidity: boolean;
+  };
+  observation_count: number;
+  history_span_days: number;
+  observations: SatelliteObservation[];
+  forecast: {
+    metric: string;
+    predicted_value: number;
+    prediction_interval_90: [number, number];
+    prediction_date: string;
+    source_type: 'MODELLED';
+    model: string;
+    validation: {
+      rmse: number;
+      bias: number;
+      sample_count: number;
+      training_observation_count: number;
+      method: string;
+    };
+  } | null;
+  warnings: { scene_id?: string; message: string }[];
+  source: Record<string, string>;
+  updated_at: string;
+}
+
+export interface WaterBodySelection extends WaterBodyCandidate {
+  water_body_id: string;
+  farm_id: string;
+  is_active: boolean;
+  verification: WaterBodyVerification;
+  added_at?: string;
+  updated_at?: string;
+}
+
 export interface SensorReading {
   timestamp: string;
   pond_id: string;
@@ -205,7 +279,6 @@ export interface LiveSettings {
   live_weather_cache_seconds: number;
   live_satellite_enabled: boolean;
   live_satellite_cache_seconds: number;
-  telemetry_interval_seconds: number;
   external_api_timeout_seconds: number;
 }
 

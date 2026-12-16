@@ -2,72 +2,30 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   Search,
   MapPin,
-  Bell,
-  ChevronDown,
   SlidersHorizontal,
-  RefreshCw,
-  AlertTriangle,
-  CheckCircle2
+  RefreshCw
 } from 'lucide-react';
-import type { LiveSettings, NWDPEnvironmentalContext, Pond, CitySuggestion } from '../types';
+import type { LiveSettings, CitySuggestion } from '../types';
 import { fetchLiveSettings, updateLiveSettings, refreshLiveFeeds, searchCities } from '../services/api';
 
 interface BioCarbonNavbarProps {
   activeTab: string;
   setActiveTab: (tab: string) => void;
-  isSimulating: boolean;
-  setIsSimulating: (sim: boolean) => void;
-  wsStatus?: string;
-  ponds: Pond[];
-  onSelectPond: (pond: Pond) => void;
   isSettingsOpen: boolean;
   setIsSettingsOpen: (open: boolean) => void;
-  onLiveDataRefreshed?: (envCtx?: NWDPEnvironmentalContext, ponds?: Pond[]) => void;
 }
-
-const locationPresets: Record<string, { lat: number; lon: number; subtitle: string }> = {
-  'Gujarat Algae Farm': {
-    lat: 23.21,
-    lon: 72.63,
-    subtitle: 'Gandhinagar · Sant Sarovar, Vavol Lake, Indroda'
-  },
-  'Gandhinagar Site #02': {
-    lat: 23.22,
-    lon: 72.65,
-    subtitle: 'Gandhinagar East · Sant Sarovar, Sector-14 Pond'
-  },
-  'Kutch Coastal Facility': {
-    lat: 23.25,
-    lon: 69.67,
-    subtitle: 'Bhuj, Kutch · Hamirsar, Desalsar, Chatedi Lakes'
-  },
-  'Surat Carbon Sink': {
-    lat: 21.19,
-    lon: 72.83,
-    subtitle: 'Surat · Gopi Talav, Tapi Basin, Sarthana Lake'
-  }
-};
 
 export const BioCarbonNavbar: React.FC<BioCarbonNavbarProps> = ({
   activeTab,
   setActiveTab,
-  isSimulating: _isSimulating,
-  setIsSimulating: _setIsSimulating,
-  wsStatus = 'CONNECTED',
-  ponds,
-  onSelectPond,
   isSettingsOpen,
   setIsSettingsOpen,
-  onLiveDataRefreshed
 }) => {
-  const [selectedLocation, setSelectedLocation] = useState('Gujarat Algae Farm');
+  const [selectedLocation, setSelectedLocation] = useState('Selected area');
   const [searchQuery, setSearchQuery] = useState('');
   const [citySuggestions, setCitySuggestions] = useState<CitySuggestion[]>([]);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isSearchingCities, setIsSearchingCities] = useState(false);
-  const [isLocationOpen, setIsLocationOpen] = useState(false);
-  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
-  const [alertsAcknowledged, setAlertsAcknowledged] = useState(false);
   const [switchingLocation, setSwitchingLocation] = useState(false);
   const [liveSettings, setLiveSettings] = useState<LiveSettings | null>(null);
   const [savingSettings, setSavingSettings] = useState(false);
@@ -75,9 +33,7 @@ export const BioCarbonNavbar: React.FC<BioCarbonNavbarProps> = ({
 
   const searchRef = useRef<HTMLDivElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
-  const locationRef = useRef<HTMLDivElement | null>(null);
   const settingsRef = useRef<HTMLDivElement | null>(null);
-  const notifRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const updateClock = () => {
@@ -96,10 +52,7 @@ export const BioCarbonNavbar: React.FC<BioCarbonNavbarProps> = ({
     fetchLiveSettings()
       .then((s) => {
         setLiveSettings(s);
-        const match = Object.entries(locationPresets).find(
-          ([, coords]) => Math.abs(coords.lat - s.aoi_lat) < 0.03 && Math.abs(coords.lon - s.aoi_lon) < 0.03
-        );
-        if (match) setSelectedLocation(match[0]);
+        setSelectedLocation(`${s.aoi_lat.toFixed(2)}°, ${s.aoi_lon.toFixed(2)}°`);
       })
       .catch(() => null);
   }, []);
@@ -148,29 +101,21 @@ export const BioCarbonNavbar: React.FC<BioCarbonNavbarProps> = ({
 
   // Close dropdowns on outside click or Escape key
   useEffect(() => {
-    if (!isLocationOpen && !isSettingsOpen && !isNotificationsOpen && !isSearchOpen) return;
+    if (!isSettingsOpen && !isSearchOpen) return;
 
     const handleClickOutside = (e: MouseEvent) => {
       if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
         setIsSearchOpen(false);
       }
-      if (locationRef.current && !locationRef.current.contains(e.target as Node)) {
-        setIsLocationOpen(false);
-      }
       if (settingsRef.current && !settingsRef.current.contains(e.target as Node)) {
         setIsSettingsOpen(false);
-      }
-      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
-        setIsNotificationsOpen(false);
       }
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setIsSearchOpen(false);
-        setIsLocationOpen(false);
         setIsSettingsOpen(false);
-        setIsNotificationsOpen(false);
       }
     };
 
@@ -181,7 +126,7 @@ export const BioCarbonNavbar: React.FC<BioCarbonNavbarProps> = ({
       document.removeEventListener('mousedown', handleClickOutside);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isSearchOpen, isLocationOpen, isSettingsOpen, isNotificationsOpen, setIsSettingsOpen]);
+  }, [isSearchOpen, isSettingsOpen, setIsSettingsOpen]);
 
   const handleSelectCity = async (city: CitySuggestion) => {
     setSelectedLocation(city.name);
@@ -191,35 +136,10 @@ export const BioCarbonNavbar: React.FC<BioCarbonNavbarProps> = ({
     try {
       const updated = await updateLiveSettings({ aoi_lat: city.latitude, aoi_lon: city.longitude });
       setLiveSettings(updated);
-      const refreshed = await refreshLiveFeeds();
-      if (onLiveDataRefreshed) {
-        onLiveDataRefreshed(refreshed?.environmental_context, refreshed?.ponds);
-      }
-      if (activeTab !== 'dashboard' && activeTab !== 'farm_map') {
-        setActiveTab('dashboard');
-      }
+      setSelectedLocation(city.name);
+      if (activeTab !== 'dashboard') setActiveTab('dashboard');
     } catch (err) {
       console.error('Failed to jump map to city:', err);
-    } finally {
-      setSwitchingLocation(false);
-    }
-  };
-
-  const handleSelectLocation = async (loc: string) => {
-    setSelectedLocation(loc);
-    setIsLocationOpen(false);
-    const preset = locationPresets[loc];
-    if (!preset) return;
-    setSwitchingLocation(true);
-    try {
-      const updated = await updateLiveSettings({ aoi_lat: preset.lat, aoi_lon: preset.lon });
-      setLiveSettings(updated);
-      const refreshed = await refreshLiveFeeds();
-      if (onLiveDataRefreshed) {
-        onLiveDataRefreshed(refreshed?.environmental_context, refreshed?.ponds);
-      }
-    } catch (err) {
-      console.error('Failed to update AOI location:', err);
     } finally {
       setSwitchingLocation(false);
     }
@@ -231,10 +151,7 @@ export const BioCarbonNavbar: React.FC<BioCarbonNavbarProps> = ({
     try {
       const updated = await updateLiveSettings(liveSettings);
       setLiveSettings(updated);
-      const refreshed = await refreshLiveFeeds();
-      if (onLiveDataRefreshed) {
-        onLiveDataRefreshed(refreshed?.environmental_context, refreshed?.ponds);
-      }
+      await refreshLiveFeeds();
       setIsSettingsOpen(false);
     } catch (err) {
       console.error('Failed to update live settings:', err);
@@ -248,18 +165,12 @@ export const BioCarbonNavbar: React.FC<BioCarbonNavbarProps> = ({
     try {
       const refreshed = await refreshLiveFeeds();
       if (refreshed?.settings) setLiveSettings(refreshed.settings);
-      if (onLiveDataRefreshed) {
-        onLiveDataRefreshed(refreshed?.environmental_context, refreshed?.ponds);
-      }
     } catch (err) {
       console.error('Failed to refresh live feeds:', err);
     } finally {
       setSavingSettings(false);
     }
   };
-
-  const locations = Object.keys(locationPresets);
-  const alertPonds = ponds.filter((p) => p.status === 'CRITICAL' || p.status === 'WARNING');
 
   return (
     <header className="w-full bg-[#060a06]/96 border-b border-[#233318]/90 px-3 sm:px-4 lg:px-6 py-2.5 flex items-center justify-between sticky top-0 z-50 shadow-2xl">
@@ -286,7 +197,7 @@ export const BioCarbonNavbar: React.FC<BioCarbonNavbarProps> = ({
         </div>
       </div>
 
-      {/* RIGHT: City Search, Location Selector, Live Settings, Clock & Alerts Bell */}
+      {/* RIGHT: AOI Search, Source Settings & Local Clock */}
       <div className="flex items-center space-x-2 sm:space-x-3">
         {/* City Search Bar with Live Autocomplete */}
         <div ref={searchRef} className="hidden md:flex items-center relative w-52">
@@ -345,53 +256,11 @@ export const BioCarbonNavbar: React.FC<BioCarbonNavbarProps> = ({
           )}
         </div>
 
-        {/* Location Dropdown Pill */}
-        <div ref={locationRef} className="relative hidden sm:block">
-          <button
-            onClick={() => setIsLocationOpen(!isLocationOpen)}
-            disabled={switchingLocation}
-            className="flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-[#10170d] border border-[#283618] text-xs text-slate-200 hover:border-[#708238]/60 transition-all font-medium cursor-pointer disabled:opacity-60"
-          >
-            {switchingLocation ? (
-              <RefreshCw className="w-3.5 h-3.5 text-[#a3be8c] animate-spin" />
-            ) : (
-              <MapPin className="w-3.5 h-3.5 text-[#a3be8c]" />
-            )}
-            <span className="truncate max-w-[140px]">
-              {switchingLocation ? 'Syncing AOI...' : selectedLocation}
-            </span>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
-          </button>
-
-          {isLocationOpen && (
-            <div className="absolute right-0 mt-2 w-72 bg-[#0d140c] border border-[#283618] rounded-xl shadow-2xl py-1.5 z-50">
-              <div className="px-3.5 py-1.5 border-b border-[#233318] text-[10px] font-mono uppercase tracking-wider text-slate-400">
-                Select Region & Water Bodies
-              </div>
-              {locations.map((loc) => {
-                const info = locationPresets[loc];
-                return (
-                  <button
-                    key={loc}
-                    onClick={() => handleSelectLocation(loc)}
-                    className={`w-full text-left px-3.5 py-2 transition-colors cursor-pointer ${
-                      selectedLocation === loc
-                        ? 'bg-[#283618] text-[#d9ed92]'
-                        : 'text-slate-300 hover:bg-[#182313]'
-                    }`}
-                  >
-                    <div className="text-xs font-semibold flex items-center justify-between">
-                      <span>{loc}</span>
-                      <span className="text-[9px] font-mono text-slate-400">
-                        {info.lat.toFixed(2)}°, {info.lon.toFixed(2)}°
-                      </span>
-                    </div>
-                    <div className="text-[10px] text-slate-400 truncate mt-0.5">{info.subtitle}</div>
-                  </button>
-                );
-              })}
-            </div>
-          )}
+        <div className="hidden lg:flex items-center gap-1.5 rounded-xl border border-[#283618] bg-[#10170d] px-3 py-1.5 text-[10px] text-slate-400">
+          {switchingLocation
+            ? <RefreshCw className="h-3.5 w-3.5 animate-spin text-[#a3be8c]" />
+            : <MapPin className="h-3.5 w-3.5 text-[#a3be8c]" />}
+          <span className="max-w-36 truncate">{selectedLocation}</span>
         </div>
 
         {/* Live Data Settings Popover */}
@@ -485,21 +354,6 @@ export const BioCarbonNavbar: React.FC<BioCarbonNavbarProps> = ({
                     />
                   </label>
 
-                  <div>
-                    <label className="block text-[10px] text-slate-400 uppercase font-mono mb-1">
-                      WS Interval (sec): {liveSettings.telemetry_interval_seconds}s
-                    </label>
-                    <input
-                      type="range"
-                      min="1"
-                      max="15"
-                      step="0.5"
-                      value={liveSettings.telemetry_interval_seconds}
-                      onChange={(e) => setLiveSettings({ ...liveSettings, telemetry_interval_seconds: parseFloat(e.target.value) })}
-                      className="w-full accent-[#84a948]"
-                    />
-                  </div>
-
                   <button
                     onClick={handleSaveSettings}
                     disabled={savingSettings}
@@ -515,83 +369,14 @@ export const BioCarbonNavbar: React.FC<BioCarbonNavbarProps> = ({
           )}
         </div>
 
-        {/* Live Data Clock & WebSocket Stream Indicator */}
+        {/* Local clock; satellite observations update only when explicitly refreshed. */}
         <div className="hidden 2xl:flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-[#10170d] border border-[#283618] text-xs font-mono">
-          <span className={`w-2 h-2 rounded-full ${wsStatus === 'CONNECTED' ? 'bg-[#84a948] animate-pulse' : wsStatus === 'RECONNECTING' ? 'bg-amber-400 animate-ping' : 'bg-slate-400'}`} />
-          <span className="text-slate-300 font-medium">
-            {wsStatus === 'CONNECTED' ? 'WS Stream Active' : wsStatus === 'RECONNECTING' ? 'WS Reconnecting...' : 'REST Fallback'}
-          </span>
-          <span className="text-slate-500">•</span>
+          <span className="w-2 h-2 rounded-full bg-slate-400" />
+          <span className="text-slate-300 font-medium">Satellite data</span>
+          <span className="text-slate-500">·</span>
           <span className="text-slate-400 text-[11px]">{currentTime || 'Live IST'}</span>
         </div>
 
-        {/* Notifications Bell Popover */}
-        <div ref={notifRef} className="relative">
-          <button
-            onClick={() => {
-              setIsNotificationsOpen(!isNotificationsOpen);
-              setAlertsAcknowledged(true);
-            }}
-            title="Active Pond & Telemetry Alerts"
-            className="relative p-2 rounded-xl bg-[#10170d] border border-[#283618] text-slate-300 hover:text-[#d9ed92] hover:border-[#708238] transition-all cursor-pointer"
-          >
-            <Bell className="w-4 h-4" />
-            {alertPonds.length > 0 && !alertsAcknowledged && (
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
-            )}
-          </button>
-
-          {isNotificationsOpen && (
-            <div className="absolute right-0 mt-2 w-80 bg-[#0d140c] border border-[#283618] rounded-2xl shadow-2xl p-3.5 z-50 space-y-2.5">
-              <div className="flex items-center justify-between border-b border-[#233318] pb-2">
-                <span className="text-xs font-bold text-[#d9ed92] uppercase tracking-wider">
-                  Active Alerts ({alertPonds.length})
-                </span>
-                <span className="text-[10px] font-mono text-slate-400">{selectedLocation}</span>
-              </div>
-
-              {alertPonds.length > 0 ? (
-                <div className="space-y-2 max-h-64 overflow-y-auto">
-                  {alertPonds.map((pond) => {
-                    const isCritical = pond.status === 'CRITICAL';
-                    return (
-                      <button
-                        key={pond.pond_id}
-                        onClick={() => {
-                          setIsNotificationsOpen(false);
-                          onSelectPond(pond);
-                        }}
-                        className={`w-full text-left p-2.5 rounded-xl border transition-colors cursor-pointer ${
-                          isCritical
-                            ? 'bg-rose-950/60 border-rose-800/70 hover:border-rose-500'
-                            : 'bg-amber-950/50 border-amber-800/60 hover:border-amber-500'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                            <AlertTriangle className={`w-3.5 h-3.5 ${isCritical ? 'text-rose-400' : 'text-amber-400'}`} />
-                            <span className="truncate max-w-[170px]">{pond.name}</span>
-                          </span>
-                          <span className={`text-[9px] font-mono font-bold ${isCritical ? 'text-rose-300' : 'text-amber-300'}`}>
-                            {pond.status}
-                          </span>
-                        </div>
-                        <p className="text-[10px] text-slate-300 mt-1">
-                          Biomass: {pond.current_biomass.toFixed(2)} g/L · Click to inspect digital twin
-                        </p>
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="flex items-center gap-2 text-xs text-[#a3be8c] py-2">
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>All ponds operating within normal limits.</span>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
       </div>
     </header>
   );

@@ -1,13 +1,9 @@
 import React from 'react';
 import {
-  Building2,
-  Activity,
-  BarChart3,
-  FileText,
-  Box,
   Moon,
   Sun,
-  Leaf
+  Leaf,
+  Waves
 } from 'lucide-react';
 
 interface BioCarbonSidebarProps {
@@ -24,11 +20,7 @@ export const BioCarbonSidebar: React.FC<BioCarbonSidebarProps> = ({
   onToggleDarkMode
 }) => {
   const menuItems = [
-    { id: 'dashboard', label: 'Live Dashboard', icon: Activity },
-    { id: 'farm_map', label: 'Ponds & Twin', icon: Building2 },
-    { id: 'remote_sensing', label: 'Remote Sensing', icon: BarChart3 },
-    { id: 'passport', label: 'Carbon Passport', icon: Box },
-    { id: 'reports', label: 'MRV Reports', icon: FileText },
+    { id: 'dashboard', label: 'Water Body Catalog', icon: Waves },
   ];
 
   return (
@@ -36,7 +28,7 @@ export const BioCarbonSidebar: React.FC<BioCarbonSidebarProps> = ({
       {/* Upper Sidebar Navigation Menu List */}
       <div className="min-w-0 flex-1 md:flex-none">
         <span className="hidden md:block text-[10px] font-mono font-bold text-slate-500 uppercase tracking-widest px-3 mb-2">
-          Platform Views
+          Data workspace
         </span>
 
         <div className="flex gap-1 overflow-x-auto md:block md:space-y-1">
