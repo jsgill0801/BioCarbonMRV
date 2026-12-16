@@ -4,12 +4,6 @@ import {
   MapPin,
   Bell,
   ChevronDown,
-  Home,
-  Activity,
-  Layers,
-  Compass,
-  ShieldCheck,
-  FileText,
   SlidersHorizontal,
   RefreshCw,
   AlertTriangle,
@@ -267,15 +261,6 @@ export const BioCarbonNavbar: React.FC<BioCarbonNavbarProps> = ({
   const locations = Object.keys(locationPresets);
   const alertPonds = ponds.filter((p) => p.status === 'CRITICAL' || p.status === 'WARNING');
 
-  const mainTabs = [
-    { id: 'dashboard', label: 'Dashboard', icon: Activity },
-    { id: 'farm_map', label: 'Ponds & Twin', icon: Layers },
-    { id: 'remote_sensing', label: 'Remote Sensing', icon: Compass },
-    { id: 'passport', label: 'Carbon Passport', icon: ShieldCheck },
-    { id: 'reports', label: 'MRV Reports', icon: FileText },
-    { id: 'landing', label: 'Landing Page', icon: Home }
-  ];
-
   return (
     <header className="w-full bg-[#060a06]/96 border-b border-[#233318]/90 px-3 sm:px-4 lg:px-6 py-2.5 flex items-center justify-between sticky top-0 z-50 shadow-2xl">
       {/* LEFT: Brand Logo & Title */}
@@ -300,28 +285,6 @@ export const BioCarbonNavbar: React.FC<BioCarbonNavbarProps> = ({
           </p>
         </div>
       </div>
-
-      {/* CENTER: Navigation Tabs */}
-      <nav className="hidden lg:flex items-center space-x-1 bg-[#10170d] p-1 rounded-xl border border-[#283618]">
-        {mainTabs.map((tab) => {
-          const Icon = tab.icon;
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                isActive
-                  ? 'bg-gradient-to-r from-[#6b8e23] to-[#84a948] text-slate-950 shadow-md shadow-[#6b8e23]/30 font-bold'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-[#182313]'
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
-      </nav>
 
       {/* RIGHT: City Search, Location Selector, Live Settings, Clock & Alerts Bell */}
       <div className="flex items-center space-x-2 sm:space-x-3">
